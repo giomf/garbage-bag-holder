@@ -16,6 +16,7 @@ SLOT_W = 20        # dispensing slot width (bottom)
 THUMB_W = 35       # thumb semicircle diameter (front wall, open end), must exceed SLOT_W
 BLEND = 3         # radius where thumb notch runs into the slot
 FILLET = 1.0       # edge rounding on slot/notch lips, must be < WALL/2
+CHAMFER = 0.5      # bottom edge chamfer (closed end, sits on print bed)
 
 ri = ROLL_D / 2 + CLEAR
 ro = ri + WALL
@@ -46,9 +47,13 @@ front_cut = outline.extrude(App.Vector(0, ro + 1, 0))
 
 shape = tube.fuse(back).cut(cavity).cut(front_cut).removeSplitter()
 
-# round the slot + notch lips (front edges, not the closed end at x=0)
+# round the slot + notch lips (front edges, not the closed end at x=0) and the
+# open-end rim; must be one fillet call, rounding the rim afterwards fails in OCC
 lips = [e for e in shape.Edges if e.BoundBox.YMin > ri / 2 and e.BoundBox.XMax > WALL + 0.1]
-shape = shape.makeFillet(FILLET, lips)
+rim = [e for e in shape.Edges if e.BoundBox.XMin > length - 1e-6 and not any(e.isSame(l) for l in lips)]
+shape = shape.makeFillet(FILLET, lips + rim)
+# chamfer the edge that sits on the print bed (closed end) against elephant's foot
+shape = shape.makeChamfer(CHAMFER, [e for e in shape.Edges if e.BoundBox.XMax < 1e-6])
 
 doc = App.ActiveDocument or App.newDocument("garbage_bag_holder")
 for o in doc.Objects:

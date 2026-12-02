@@ -13,8 +13,8 @@ Wall-mounted holder for a roll of garbage bags, designed for 3D printing.
 - A semicircular thumb cutout at the open end makes it easy to take the roll out.
 - The flat back has a 20 × 1 mm recess for double-sided tape, so the tape doesn't show.
 
-Default size fits a roll of up to 80 mm diameter and 260 mm length
-(outer size 268.5 × 92 × 91 mm). Print it standing on the closed end, no supports needed.
+Default size fits a roll of up to 45 mm diameter and 210 mm length
+(outer size 218.5 × 57 × 56 mm). Print it standing on the closed end, no supports needed.
 
 ## Files
 

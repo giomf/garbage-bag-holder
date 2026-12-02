@@ -3,16 +3,15 @@ import FreeCAD as App
 import Part
 
 # Parameters (mm)
-ROLL_D = 80        # roll diameter
-ROLL_L = 260       # roll width
+ROLL_D = 45        # roll diameter
+ROLL_L = 210       # roll width
 CLEAR = 3          # radial clearance around the roll
 WALL = 2.5         # tube wall / end cap thickness
-BACK = 3           # glue plate thickness
 BACK_H = 30        # glue plate height (centred on tube axis)
 TAPE_W = 20        # recess for adhesive tape in the glue face
 TAPE_D = 1
 TAPE_END = 5       # closed margin at both ends so the recess is hidden
-SLOT_W = 20        # dispensing slot width (bottom)
+SLOT_W = 15        # dispensing slot width (bottom)
 THUMB_W = 35       # thumb semicircle diameter (front wall, open end), must exceed SLOT_W
 BLEND = 3         # radius where thumb notch runs into the slot
 FILLET = 1.0       # edge rounding on slot/notch lips, must be < WALL/2
@@ -25,8 +24,9 @@ X = App.Vector(1, 0, 0)
 
 tube = Part.makeCylinder(ro, length, App.Vector(0, 0, 0), X)
 # flat back (y = -ro) is the glue surface
-# plate sticks out TAPE_D further so the wall behind the tape recess stays WALL thick
-back = Part.makeBox(length, BACK + TAPE_D, BACK_H, App.Vector(0, -ro - TAPE_D, -BACK_H / 2)).cut(
+# plate sticks out TAPE_D further so the wall behind the tape recess stays WALL thick;
+# it reaches the axis so it always joins the tube flush (cavity is cut out later)
+back = Part.makeBox(length, ro + TAPE_D, BACK_H, App.Vector(0, -ro - TAPE_D, -BACK_H / 2)).cut(
     Part.makeBox(length - 2 * TAPE_END, TAPE_D, TAPE_W, App.Vector(TAPE_END, -ro - TAPE_D, -TAPE_W / 2)))
 cavity = Part.makeCylinder(ri, length, App.Vector(WALL, 0, 0), X)
 # Front cutout = dispensing slot + U-shaped thumb notch at the open end,

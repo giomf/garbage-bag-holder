@@ -16,6 +16,9 @@ THUMB_W = 35       # thumb semicircle diameter (front wall, open end), must exce
 BLEND = 3         # radius where thumb notch runs into the slot
 FILLET = 1.0       # edge rounding on slot/notch lips, must be < WALL/2
 CHAMFER = 0.5      # bottom edge chamfer (closed end, sits on print bed)
+SCREW_D = 4        # screw hole diameter
+SCREW_HEAD = 8     # countersunk head diameter
+SCREW_INSET = 25   # hole distance from each end
 
 ri = ROLL_D / 2 + CLEAR
 ro = ri + WALL
@@ -54,6 +57,14 @@ rim = [e for e in shape.Edges if e.BoundBox.XMin > length - 1e-6 and not any(e.i
 shape = shape.makeFillet(FILLET, lips + rim)
 # chamfer the edge that sits on the print bed (closed end) against elephant's foot
 shape = shape.makeChamfer(CHAMFER, [e for e in shape.Edges if e.BoundBox.XMax < 1e-6])
+
+# optional screw holes through the glue side, countersunk from inside;
+# the screwdriver reaches them through the front slot
+Y = App.Vector(0, 1, 0)
+for x in (SCREW_INSET, length - SCREW_INSET):
+    shape = shape.cut(Part.makeCylinder(SCREW_D / 2, ro + 2, App.Vector(x, -ro - 2, 0), Y))
+    sink = (SCREW_HEAD - SCREW_D) / 2  # 90° countersink depth
+    shape = shape.cut(Part.makeCone(SCREW_D / 2, SCREW_HEAD / 2 + 2, sink + 2, App.Vector(x, -ri - sink, 0), Y))
 
 doc = App.ActiveDocument or App.newDocument("garbage_bag_holder")
 for o in doc.Objects:
